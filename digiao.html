@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEM MATH - DỊ GIÁO ULTIMATE 2026</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&family=Montserrat:wght@800;900&family=Space+Mono:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- HỆ THỐNG BIẾN SỐ (DESIGN SYSTEM) --- */
+        :root { 
+            --p: #ff85a2; --s: #fbb1bd; --bg: #fff0f3; --d: #ff4d6d; --dark: #121212; 
+            --glass: rgba(255, 255, 255, 0.95);
+            --neon: 0 0 30px rgba(255, 77, 109, 0.5);
+            --gradient: linear-gradient(135deg, #ff85a2 0%, #ff4d6d 100%);
+            --shadow: 0 20px 50px rgba(255, 77, 109, 0.15);
+            --border: 2px solid rgba(255, 133, 162, 0.2);
+        }
+
+        /* --- CẤU TRÚC RESET & BASE --- */
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--p); border-radius: 10px; }
+
+        body { 
+            margin: 0; font-family: 'Quicksand', sans-serif; background-color: var(--bg); 
+            color: var(--dark); overflow-x: hidden; scroll-behavior: smooth;
+        }
+
+        /* --- CANVAS BACKGROUND & PARTICLE --- */
+        #bg-canvas { position: fixed; inset: 0; z-index: -1; opacity: 0.6; pointer-events: none; }
+
+        /* --- INTRO ANIMATION --- */
+        #global-loader {
+            position: fixed; inset: 0; background: var(--dark); z-index: 100000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: all 1s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .loader-logo {
+            font-family: 'Montserrat'; font-size: 4rem; color: white;
+            letter-spacing: 20px; animation: glitch 1.5s infinite;
+        }
+        @keyframes glitch {
+            0% { transform: skew(0deg); text-shadow: 2px 0 var(--p); }
+            20% { transform: skew(3deg); text-shadow: -2px 0 var(--d); }
+            40% { transform: skew(-3deg); text-shadow: 2px 0 var(--p); }
+            100% { transform: skew(0deg); }
+        }
+        .progress-bar { width: 250px; height: 4px; background: rgba(255,255,255,0.1); margin-top: 30px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: var(--p); transition: width 0.3s; }
+
+        /* --- PAGE TRANSITION --- */
+        #page-wipe {
+            position: fixed; top: 0; left: -100%; width: 100%; height: 100%;
+            background: var(--gradient); z-index: 99998;
+            transition: left 0.7s cubic-bezier(0.85, 0, 0.15, 1);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #page-wipe.active { left: 0; }
+        #page-wipe h2 { color: white; font-family: 'Montserrat'; font-size: 3.5rem; letter-spacing: 15px; text-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        /* --- NAVIGATION --- */
+        nav { 
+            background: var(--glass); backdrop-filter: blur(30px); border-bottom: 2px solid var(--p);
+            padding: 15px 40px; position: sticky; top: 0; z-index: 1000; display: flex; 
+            justify-content: space-between; align-items: center; box-shadow: var(--shadow);
+        }
+        .nav-logo { font-family: 'Montserrat'; font-weight: 900; color: var(--d); font-size: 1.5rem; letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 10px; }
+        .nav-btn { 
+            background: transparent; border: none; color: var(--dark);
+            padding: 12px 22px; cursor: pointer; font-weight: 700; border-radius: 12px;
+            transition: 0.3s; font-size: 0.85rem; text-transform: uppercase;
+        }
+        .nav-btn:hover { background: rgba(255, 133, 162, 0.1); color: var(--d); }
+        .nav-btn.active { background: var(--gradient); color: white; box-shadow: var(--neon); }
+
+        /* --- CONTENT LAYOUT --- */
+        .container { max-width: 1400px; margin: 0 auto; padding: 60px 20px; }
+        .section { display: none; }
+        .section.active { display: block; animation: sectionIn 0.8s forwards; }
+        @keyframes sectionIn { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HERO HOME --- */
+        .hero { text-align: center; padding: 60px 0 100px; }
+        .hero h1 { font-family: 'Montserrat'; font-size: 6rem; margin: 0; color: var(--dark); line-height: 0.9; }
+        .hero h1 span { color: var(--d); }
+        .hero p { font-family: 'Space Mono'; color: var(--p); letter-spacing: 12px; font-weight: 700; margin-top: 20px; }
+
+        /* --- MEMBER GRID --- */
+        .member-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 50px; margin-top: 50px; }
+        .member-card {
+            background: white; border-radius: 60px; padding: 60px 40px; text-align: center;
+            transition: 0.5s; cursor: pointer; border: var(--border);
+            box-shadow: 30px 30px 60px #e6d5d9, -20px -20px 60px #ffffff;
+            position: relative; overflow: hidden;
+        }
+        .member-card:hover { transform: translateY(-20px); box-shadow: var(--neon); }
+        .member-card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,133,162,0.1) 0%, transparent 70%);
+            transition: 0.5s; opacity: 0;
+        }
+        .member-card:hover::before { opacity: 1; }
+        .member-card .avatar { width: 160px; height: 160px; background: var(--gradient); border-radius: 50%; margin: 0 auto 30px; display: flex; align-items: center; justify-content: center; font-size: 4.5rem; color: white; border: 8px solid var(--bg); box-shadow: 0 10px 30px rgba(255, 77, 109, 0.3); }
+
+        /* --- CARDS & PANELS --- */
+        .lux-card {
+            background: white; border-radius: 40px; padding: 50px; margin-bottom: 40px;
+            border-left: 15px solid var(--d); box-shadow: var(--shadow);
+            position: relative;
+        }
+        .lux-card h2 { font-family: 'Montserrat'; font-size: 2rem; margin-top: 0; color: var(--d); }
+        .formula-box {
+            background: #1e1e1e; color: #00ffcc; padding: 30px; border-radius: 20px;
+            margin: 25px 0; border: 1px solid #333; font-family: 'Space Mono';
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5); overflow-x: auto;
+        }
+
+        /* --- MINI GAME UI --- */
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .streak-counter { background: var(--dark); color: white; padding: 15px 35px; border-radius: 25px; font-family: 'Space Mono'; border: 2px solid var(--p); }
+        .streak-counter span { color: var(--p); font-size: 2rem; font-weight: 700; }
+        .quiz-container { background: white; border-radius: 50px; padding: 60px; border: var(--border); box-shadow: var(--shadow); }
+        .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+        .option-item {
+            padding: 25px; background: #fff9fa; border: 2px solid #eee; border-radius: 25px;
+            cursor: pointer; transition: 0.4s; font-family: 'Space Mono'; font-weight: 700; font-size: 1.1rem;
+            text-align: center;
+        }
+        .option-item:hover { border-color: var(--p); transform: translateY(-5px); background: white; }
+        .option-item.correct { background: #d1fae5 !important; border-color: #10b981 !important; color: #065f46; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2); }
+        .option-item.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .game-explanation { margin-top: 40px; padding: 35px; background: var(--bg); border-radius: 30px; border-left: 10px solid var(--d); display: none; }
+
+        /* --- LAB UI --- */
+        .lab-grid { display: grid; grid-template-columns: 400px 1fr; gap: 40px; }
+        .lab-controls { background: white; padding: 40px; border-radius: 40px; box-shadow: var(--shadow); height: fit-content; border: var(--border); }
+        .lab-display { background: white; border-radius: 40px; padding: 20px; box-shadow: var(--shadow); border: var(--border); min-height: 600px; }
+        input[type="text"] {
+            width: 100%; padding: 20px; border-radius: 15px; border: 2px solid #eee;
+            margin: 15px 0; font-family: 'Space Mono'; font-size: 1.2rem; transition: 0.3s;
+        }
+        input[type="text"]:focus { border-color: var(--d); box-shadow: 0 0 15px rgba(255, 77, 109, 0.2); }
+        .btn-action {
+            width: 100%; padding: 20px; border: none; border-radius: 15px;
+            background: var(--gradient); color: white; font-weight: 800; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+        }
+        .btn-action:hover { transform: scale(1.02); box-shadow: var(--neon); }
+
+        /* --- MODAL --- */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px); z-index: 100001; display: none;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: white; width: 100%; max-width: 1000px; border-radius: 60px;
+            display: grid; grid-template-columns: 1fr 1.5fr; overflow: hidden;
+            animation: modalScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes modalScale { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-left { background: var(--gradient); padding: 60px; color: white; text-align: center; }
+        .modal-right { padding: 60px; position: relative; overflow-y: auto; max-height: 85vh; }
+        .skill-bar { height: 12px; background: #f0f0f0; border-radius: 10px; margin: 15px 0 25px; overflow: hidden; }
+        .skill-per { height: 100%; background: var(--gradient); width: 0; transition: 1.5s cubic-bezier(0.1, 1, 0.1, 1); }
+
+        /* --- FOOTER --- */
+        footer { text-align: center; padding: 80px 20px; color: #999; border-top: 1px solid #eee; margin-top: 100px; font-family: 'Space Mono'; font-size: 0.8rem; letter-spacing: 2px; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1100px) {
+            .member-grid, .lab-grid, .modal-content { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 4rem; }
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="global-loader">
+    <div class="loader-logo">DỊ GIÁO</div>
+    <div class="progress-bar"><div class="progress-fill" id="p-fill"></div></div>
+    <div id="loader-status" style="color:var(--p); font-family:'Space Mono'; margin-top:15px; font-size:0.8rem;">LOADING ENGINE...</div>
+</div>
+
+<div id="page-wipe"><h2 id="wipe-text">ANALYZING</h2></div>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+    <div class="nav-logo">DỊ GIÁO PRIME</div>
+    <div class="nav-links">
+        <button class="nav-btn active" onclick="navigate('home', 'Dị Giáo')">🏠 Trang Chủ</button>
+        <button class="nav-btn" onclick="navigate('theory', 'Lý Thuyết')">📖 Kiến Thức</button>
+        <button class="nav-btn" onclick="navigate('app', 'STEM App')">🚀 Ứng Dụng</button>
+        <button class="nav-btn" onclick="navigate('game', 'Thử Thách')">🎮 Mini Game</button>
+        <button class="nav-btn" onclick="navigate('lab', 'Phòng Lab')">🧪 Phòng Lab</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <section id="home" class="section active">
+        <div class="hero">
+            <h1>NHÓM <span>DỊ GIÁO</span></h1>
+            <p>ADVANCED CALCULUS & STEM SYSTEM</p>
+            <div style="margin-top:40px; font-size:1.2rem; opacity:0.8; max-width:800px; margin-left:auto; margin-right:auto; line-height:1.8;">
+                Chào mừng bạn đến với nền tảng học thuật của Nhóm Dị Giáo. Chúng tôi kết hợp toán học thuần túy với công nghệ lập trình hiện đại để tạo ra những trải nghiệm STEM trực quan nhất.
+            </div>
+        </div>
+
+        <div class="member-grid">
+            <div class="member-card" onclick="openProfile('khanh')">
+                <div style="position:absolute; top:20px; right:40px; font-size:5rem; opacity:0.05; font-weight:900;">01</div>
+                <div class="avatar">👨‍💻</div>
+                <h2 style="font-family:'Montserrat'; font-size:2.2rem; margin:10px 0;">NGUYỄN QUỐC KHÁNH</h2>
+                <div style="color:var(--d); font-weight:700; letter-spacing:3px; margin-bottom:15px;">LEADER / FULLSTACK DEV</div>
+                <p style="opacity:0.6; font-size:1rem;">Kiến trúc sư hệ thống, người biến các định lý toán học thành những dòng code sống động.</p>
+                <div style="margin-top:30px; display:flex; justify-content:center; gap:10px;">
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">React</span>
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">Calculus</span>
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">UI/UX</span>
+                </div>
+            </div>
+            <div class="member-card" onclick="openProfile('nghi')">
+                <div style="position:absolute; top:20px; right:40px; font-size:5rem; opacity:0.05; font-weight:900;">02</div>
+                <div class="avatar">🧪</div>
+                <h2 style="font-family:'Montserrat'; font-size:2.2rem; margin:10px 0;">PHẠM QUANG NGHỊ</h2>
+                <div style="color:var(--d); font-weight:700; letter-spacing:3px; margin-bottom:15px;">STEM ANALYST / RESEARCHER</div>
+                <p style="opacity:0.6; font-size:1rem;">Chuyên gia nghiên cứu ứng dụng thực tiễn, giải mã những bí ẩn của đạo hàm trong đời sống.</p>
+                <div style="margin-top:30px; display:flex; justify-content:center; gap:10px;">
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">Physics</span>
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">Data</span>
+                    <span style="background:var(--bg); padding:5px 15px; border-radius:20px; font-size:0.8rem; font-weight:700;">Research</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="theory" class="section">
+        <h1 style="font-family:'Montserrat'; font-size:3.5rem; margin-bottom:50px; border-left:15px solid var(--d); padding-left:30px;">KHO TÀNG GIẢI TÍCH</h1>
+        
+        <div class="lux-card">
+            <h2>I. Đạo hàm - Vector của Sự thay đổi</h2>
+            <p>Đạo hàm không chỉ là một phép tính, nó là công cụ mô tả tốc độ biến thiên tức thời của vạn vật tại một thời điểm cực nhỏ.</p>
+            <div class="formula-box">
+                $$ f'(x_0) = \lim_{\Delta x \to 0} \frac{f(x_0 + \Delta x) - f(x_0)}{\Delta x} $$
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px; margin-top:30px;">
+                <div>
+                    <h4 style="color:var(--d);">Quy tắc cơ bản:</h4>
+                    <ul style="line-height:2;">
+                        <li>$(x^n)' = n \cdot x^{n-1}$</li>
+                        <li>$(\ln x)' = \frac{1}{x}$</li>
+                        <li>$(e^x)' = e^x$</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="color:var(--d);">Quy tắc hàm hợp:</h4>
+                    <p>Đây là trái tim của mạng thần kinh nhân tạo:</p>
+                    <div style="background:rgba(0,0,0,0.05); padding:15px; border-radius:10px; font-family:'Space Mono';">
+                        $$ \frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx} $$
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lux-card">
+            <h2>II. Tích phân - Sự hội tụ vô hạn</h2>
+            <p>Tích phân giúp chúng ta tìm lại tổng thể từ những mảnh vụn vô cùng bé. Nó là chìa khóa để tính diện tích, thể tích và năng lượng.</p>
+            <div class="formula-box">
+                $$ \int_a^b f(x) dx = F(b) - F(a) $$
+            </div>
+            
+
+[Image of the fundamental theorem of calculus showing area under a curve]
+
+            <div style="margin-top:30px;">
+                <h4 style="color:var(--d);">Ứng dụng Hình học:</h4>
+                <p>Thể tích khối tròn xoay quanh trục Ox khi quay đồ thị hàm số $f(x)$:</p>
+                <div style="background:rgba(0,0,0,0.05); padding:15px; border-radius:10px; font-family:'Space Mono'; text-align:center;">
+                    $$ V = \pi \int_a^b [f(x)]^2 dx $$
+                </div>
+            </div>
+        </div>
+
+        <div class="lux-card">
+            <h2>III. Các định lý quan trọng</h2>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:30px;">
+                <div style="border:1px solid #eee; padding:20px; border-radius:20px;">
+                    <h4 style="margin-top:0;">Định lý Lagrange</h4>
+                    <p style="font-size:0.9rem;">Tồn tại ít nhất một điểm c sao cho tiếp tuyến song song với đường thẳng nối hai đầu mút.</p>
+                    $$ f'(c) = \frac{f(b) - f(a)}{b - a} $$
+                </div>
+                <div style="border:1px solid #eee; padding:20px; border-radius:20px;">
+                    <h4 style="margin-top:0;">Định lý L'Hôpital</h4>
+                    <p style="font-size:0.9rem;">Khử các dạng vô định $0/0$ hoặc $\infty/\infty$ bằng đạo hàm.</p>
+                    $$ \lim \frac{f(x)}{g(x)} = \lim \frac{f'(x)}{g'(x)} $$
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="app" class="section">
+        <h1 style="font-family:'Montserrat'; font-size:3.5rem; margin-bottom:50px;">ỨNG DỤNG STEM THỰC TIỄN</h1>
+        
+        <div style="display:grid; gap:30px;">
+            <div class="lux-card" style="display:flex; gap:40px; align-items:center;">
+                <div style="flex:1;">
+                    <h2 style="color:var(--d);">1. Trí tuệ nhân tạo & Gradient Descent</h2>
+                    <p>Trong Deep Learning, việc huấn luyện AI thực chất là quá trình tìm cực tiểu của hàm mất mát (Loss Function). Đạo hàm riêng (Partial Derivative) được sử dụng để cập nhật trọng số nơ-ron, giúp AI học được từ dữ liệu.</p>
+                </div>
+                <div style="width:150px; font-size:5rem; text-align:center;">🤖</div>
+            </div>
+
+            <div class="lux-card" style="display:flex; gap:40px; align-items:center;">
+                <div style="width:150px; font-size:5rem; text-align:center;">🌉</div>
+                <div style="flex:1;">
+                    <h2 style="color:var(--d);">2. Kỹ thuật Xây dựng & Hàm Catenary</h2>
+                    <p>Dây cáp của các cây cầu treo lớn không phải hình Parabol, mà là hình <b>Catenary</b> mô tả bởi hàm Cosin Hyperbolic ($y = a \cdot \cosh(x/a)$). Việc tính toán ứng suất và độ võng yêu cầu giải hệ phương trình vi phân bậc cao.</p>
+                </div>
+            </div>
+
+            <div class="lux-card" style="display:flex; gap:40px; align-items:center;">
+                <div style="flex:1;">
+                    <h2 style="color:var(--d);">3. Y sinh - Mô hình SIR</h2>
+                    <p>Để dự báo đỉnh dịch bệnh (như COVID-19), các nhà khoa học sử dụng hệ phương trình đạo hàm SIR (Susceptible - Infectious - Recovered). Đạo hàm theo thời gian mô tả tốc độ lây nhiễm và hồi phục của quần thể.</p>
+                </div>
+                <div style="width:150px; font-size:5rem; text-align:center;">🧬</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game" class="section">
+        <div class="game-header">
+            <h1 style="font-family:'Montserrat'; font-size:3rem; margin:0;">🎮 GIẢI MÃ DỊ GIÁO</h1>
+            <div class="streak-counter">STREAK: <span id="game-score">0</span> 🔥</div>
+        </div>
+
+        <div class="quiz-container">
+            <div id="q-text" style="font-size:2.5rem; font-weight:800; text-align:center; min-height:100px; display:flex; align-items:center; justify-content:center;">...</div>
+            
+            <div id="q-options" class="option-grid"></div>
+
+            <div id="game-expl" class="game-explanation">
+                <h3 style="margin-top:0; color:var(--d); display:flex; align-items:center; gap:10px;">
+                    <span>💡 PHÂN TÍCH CHI TIẾT</span>
+                </h3>
+                <div id="expl-content" style="font-size:1.2rem; line-height:1.8; color:#444;"></div>
+                <button class="btn-action" style="margin-top:30px;" onclick="loadQuestion()">TIẾP TỤC HÀNH TRÌNH ➔</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="lab" class="section">
+        <h1 style="font-family:'Montserrat'; font-size:3rem; margin-bottom:50px;">🧪 PHÒNG THÍ NGHIỆM ĐỒ HỌA</h1>
+        
+        <div class="lab-grid">
+            <div class="lab-controls">
+                <h3 style="margin-top:0; color:var(--d);">CẤU HÌNH HÀM SỐ</h3>
+                <p style="font-weight:700; opacity:0.7;">Nhập biểu thức f(x):</p>
+                <input type="text" id="lab-input" value="x^3 - 3*x + 2" placeholder="VD: sin(x)*x^2">
+                <button class="btn-action" onclick="runLab()">PHÂN TÍCH & MÔ PHỎNG</button>
+
+                <div style="margin-top:40px;">
+                    <div style="padding:20px; background:var(--bg); border-radius:20px;">
+                        <p style="font-weight:700; color:var(--d); margin-top:0;">ĐẠO HÀM BẬC 1:</p>
+                        <div id="lab-deriv-1" style="font-family:'Space Mono'; font-size:1.1rem;"></div>
+                    </div>
+                    <div style="padding:20px; background:var(--bg); border-radius:20px; margin-top:15px;">
+                        <p style="font-weight:700; color:var(--d); margin-top:0;">ĐẠO HÀM BẬC 2:</p>
+                        <div id="lab-deriv-2" style="font-family:'Space Mono'; font-size:1.1rem;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lab-display">
+                <div id="lab-plot" style="width:100%; height:600px;"></div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<div id="profileModal" class="modal" onclick="closeProfile()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-left">
+            <div id="m-avatar" style="font-size:6rem; margin-bottom:20px;"></div>
+            <h1 id="m-name" style="font-family:'Montserrat'; font-size:2.5rem; margin:10px 0;"></h1>
+            <p id="m-role" style="font-family:'Space Mono'; letter-spacing:3px; opacity:0.8; font-weight:700;"></p>
+        </div>
+        <div class="modal-right">
+            <span style="position:absolute; top:30px; right:40px; font-size:40px; cursor:pointer; font-weight:300;" onclick="closeProfile()">&times;</span>
+            <h3 style="color:var(--d); text-transform:uppercase; letter-spacing:4px; margin-top:0;">TIỂU SỬ CHI TIẾT</h3>
+            <p id="m-bio" style="line-height:2; font-size:1.1rem; color:#555;"></p>
+            
+            <div style="margin-top:40px;">
+                <h4 style="margin-bottom:10px;">TOÁN HỌC & GIẢI TÍCH</h4>
+                <div class="skill-bar"><div id="s1" class="skill-per"></div></div>
+                <h4 style="margin-bottom:10px;">LẬP TRÌNH & THUẬT TOÁN</h4>
+                <div class="skill-bar"><div id="s2" class="skill-per"></div></div>
+                <h4 style="margin-bottom:10px;">NGHIÊN CỨU STEM</h4>
+                <div class="skill-bar"><div id="s3" class="skill-per"></div></div>
+            </div>
+
+            <div style="margin-top:40px; padding:30px; background:var(--bg); border-radius:30px;">
+                <h4 style="margin-top:0; color:var(--d);">DỰ ÁN ĐANG THỰC HIỆN:</h4>
+                <ul id="m-projects" style="line-height:1.8;"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div style="font-size:1.5rem; font-family:'Montserrat'; color:var(--dark); margin-bottom:20px;">DỊ GIÁO FINAL PRIME</div>
+    &copy; 2026 PROJECT BY NGUYỄN QUỐC KHÁNH & PHẠM QUANG NGHỊ. ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+    /* --- HỆ THỐNG DỮ LIỆU CỨNG --- */
+    const DATABASE = {
+        members: {
+            khanh: {
+                name: "Nguyễn Quốc Khánh", role: "LEADER / TECH ARCHITECT", icon: "👨‍💻",
+                bio: "Trưởng nhóm và là kiến trúc sư chính của dự án. Khánh có nền tảng vững chắc về toán học giải tích kết hợp với kỹ năng lập trình Fullstack chuyên sâu. Anh tin rằng tương lai của giáo dục nằm ở việc trực quan hóa các khái niệm trừu tượng nhất.",
+                skills: [98, 95, 85],
+                projects: ["Engine giải toán tự động", "Mô phỏng vật lý 3D", "Thuật toán tối ưu hóa Gradient Descent"]
+            },
+            nghi: {
+                name: "Phạm Quang Nghị", role: "STEM ANALYST", icon: "🧪",
+                bio: "Chuyên gia phân tích dữ liệu và nghiên cứu ứng dụng STEM. Nghị tập trung vào việc đưa toán học vào các bài toán thực tế như mô hình hóa dịch bệnh và kiến trúc bền vững. Anh là người đảm bảo tính chính xác khoa học cho toàn bộ dự án.",
+                skills: [85, 80, 96],
+                projects: ["Mô hình SIR trong y học", "Phân tích lực căng cầu treo", "Nghiên cứu vật liệu STEM mới"]
+            }
+        },
+        questions: [
+            { q: "(x^4 + 2x^2)'", a: "4x^3 + 4x", o: ["4x^3 + 4x", "4x^3 + 2x", "3x^3 + 4x", "4x^4 + 4x"], e: "Áp dụng công thức cơ bản: $(x^n)' = n \cdot x^{n-1}$. <br> $(x^4)' = 4x^3$ và $(2x^2)' = 2 \cdot 2x = 4x$. <br> Kết quả: $4x^3 + 4x$." },
+            { q: "\\int \\sin(x) dx", a: "-\\cos(x) + C", o: ["-\\cos(x) + C", "\\cos(x) + C", "\\sin(x) + C", "1"], e: "Đây là nguyên hàm cơ bản. Vì $(\\cos x)' = -\\sin x$ nên $\\int \\sin x dx = -\\cos x + C$." },
+            { q: "(e^{3x})'", a: "3e^{3x}", o: ["3e^{3x}", "e^{3x}", "3e^x", "e^3"], e: "Áp dụng quy tắc đạo hàm hàm hợp: $(e^u)' = u' \cdot e^u$. Ở đây $u=3x$ nên $u'=3$." },
+            { q: "\\int_1^2 2x dx", a: "3", o: ["3", "4", "2", "5"], e: "Nguyên hàm của $2x$ là $x^2$. <br> Thay cận: $2^2 - 1^2 = 4 - 1 = 3$." },
+            { q: "\\lim_{x \\to 0} \\frac{\\sin x}{x}", a: "1", o: ["1", "0", "\\infty", "không tồn tại"], e: "Đây là giới hạn đặc biệt cơ bản trong giải tích, có thể chứng minh bằng định lý kẹp hoặc L'Hôpital." },
+            { q: "(\\ln x)'", a: "1/x", o: ["1/x", "e^x", "x", "1/x^2"], e: "Đạo hàm cơ bản của hàm logarit tự nhiên." },
+            { q: "\\int e^x dx", a: "e^x + C", o: ["e^x + C", "xe^x", "e^x", "1"], e: "Hàm duy nhất mà đạo hàm và nguyên hàm đều chính là nó (cộng hằng số C)." }
+        ]
+    };
+
+    /* --- LOGIC ĐIỀU KHIỂN --- */
+    let score = 0;
+
+    // 1. Loader & Animation
+    function initLoader() {
+        let p = 0;
+        const fill = document.getElementById('p-fill');
+        const status = document.getElementById('loader-status');
+        const interval = setInterval(() => {
+            p += Math.random() * 15;
+            if(p >= 100) {
+                p = 100;
+                clearInterval(interval);
+                setTimeout(() => {
+                    document.getElementById('global-loader').style.opacity = '0';
+                    document.getElementById('global-loader').style.visibility = 'hidden';
+                }, 500);
+            }
+            fill.style.width = p + '%';
+            if(p > 30) status.innerText = "COMPILING CALCULUS ENGINE...";
+            if(p > 70) status.innerText = "MOUNTING STEM MODULES...";
+        }, 150);
+    }
+    initLoader();
+
+    // 2. Navigation & Page Wipe
+    function navigate(id, title) {
+        const wipe = document.getElementById('page-wipe');
+        const wipeText = document.getElementById('wipe-text');
+        wipeText.innerText = title;
+        wipe.classList.add('active');
+
+        setTimeout(() => {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('active');
+                if(b.getAttribute('onclick').includes(id)) b.classList.add('active');
+            });
+
+            if(id === 'game') loadQuestion();
+            if(id === 'lab') runLab();
+            window.scrollTo(0,0);
+            MathJax.typeset();
+            
+            setTimeout(() => {
+                wipe.classList.remove('active');
+            }, 400);
+        }, 700);
+    }
+
+    // 3. Profile System
+    function openProfile(key) {
+        const m = DATABASE.members[key];
+        document.getElementById('m-avatar').innerText = m.icon;
+        document.getElementById('m-name').innerText = m.name;
+        document.getElementById('m-role').innerText = m.role;
+        document.getElementById('m-bio').innerText = m.bio;
+        
+        const projList = document.getElementById('m-projects');
+        projList.innerHTML = m.projects.map(p => `<li>${p}</li>`).join('');
+
+        document.getElementById('profileModal').style.display = 'flex';
+        
+        // Skill bars animation
+        const bars = ['s1', 's2', 's3'];
+        bars.forEach((b, i) => {
+            document.getElementById(b).style.width = '0%';
+            setTimeout(() => {
+                document.getElementById(b).style.width = m.skills[i] + '%';
+            }, 400);
+        });
+    }
+
+    function closeProfile() {
+        document.getElementById('profileModal').style.display = 'none';
+    }
+
+    // 4. Mini Game Engine
+    function loadQuestion() {
+        const qBox = document.getElementById('q-options');
+        const expl = document.getElementById('game-expl');
+        expl.style.display = 'none';
+        qBox.innerHTML = "";
+        qBox.classList.remove('locked');
+        
+        const qData = DATABASE.questions[Math.floor(Math.random() * DATABASE.questions.length)];
+        document.getElementById('q-text').innerText = `\\( ${qData.q} = ? \\)`;
+        
+        const shuffled = [...qData.o].sort(() => Math.random() - 0.5);
+        
+        shuffled.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'option-item';
+            div.innerHTML = `\\( ${opt} \\)`;
+            div.onclick = () => {
+                if(qBox.classList.contains('locked')) return;
+                qBox.classList.add('locked');
+                
+                if(opt === qData.a) {
+                    div.classList.add('correct');
+                    score++;
+                    createParticles(div);
+                } else {
+                    div.classList.add('wrong');
+                    score = 0;
+                    // Highlight correct answer
+                    Array.from(qBox.children).forEach(child => {
+                        if(child.innerText.includes(qData.a)) child.classList.add('correct');
+                    });
+                }
+                
+                document.getElementById('game-score').innerText = score;
+                document.getElementById('expl-content').innerHTML = qData.e;
+                expl.style.display = 'block';
+                MathJax.typeset();
+            };
+            qBox.appendChild(div);
+        });
+        MathJax.typeset();
+    }
+
+    // 5. Advanced Lab Engine
+    function runLab() {
+        const expr = document.getElementById('lab-input').value;
+        const d1Div = document.getElementById('lab-deriv-1');
+        const d2Div = document.getElementById('lab-deriv-2');
+        
+        try {
+            // Calculate Derivatives
+            const d1 = nerdamer(`diff(${expr}, x)`).toTeX();
+            const d2 = nerdamer(`diff(diff(${expr}, x), x)`).toTeX();
+            
+            d1Div.innerHTML = `\\( ${d1} \\)`;
+            d2Div.innerHTML = `\\( ${d2} \\)`;
+            
+            // Plotting
+            const f = nerdamer(expr).buildFunction(['x']);
+            const xVal = [], yVal = [];
+            for(let x = -10; x <= 10; x += 0.1) {
+                xVal.push(x);
+                try {
+                    const res = f(x);
+                    yVal.push(Math.abs(res) > 100 ? null : res);
+                } catch { yVal.push(null); }
+            }
+            
+            const trace = {
+                x: xVal, y: yVal,
+                type: 'scatter', mode: 'lines',
+                line: { color: '#ff4d6d', width: 4, shape: 'spline' },
+                fill: 'tozeroy', fillcolor: 'rgba(255, 133, 162, 0.1)',
+                name: 'f(x)'
+            };
+            
+            const layout = {
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                margin: {t:30, r:30, b:30, l:30},
+                xaxis: { gridcolor: '#f0f0f0', zerolinecolor: '#ccc' },
+                yaxis: { gridcolor: '#f0f0f0', zerolinecolor: '#ccc' },
+                font: { family: 'Quicksand', size: 14 }
+            };
+            
+            Plotly.newPlot('lab-plot', [trace], layout, {responsive: true});
+            MathJax.typeset();
+        } catch(err) {
+            d1Div.innerText = "Lỗi cú pháp toán học!";
+        }
+    }
+
+    // 6. Background Engine
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let points = [];
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Point {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.r = Math.random() * 2 + 1;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if(this.x < 0 || this.x > canvas.width) this.vx *= -1;
+            if(this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 133, 162, 0.4)';
+            ctx.fill();
+        }
+    }
+
+    for(let i=0; i<100; i++) points.push(new Point());
+
+    function animate() {
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+        points.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        
+        // Draw connections
+        ctx.strokeStyle = 'rgba(255, 133, 162, 0.05)';
+        for(let i=0; i<points.length; i++) {
+            for(let j=i+1; j<points.length; j++) {
+                const dx = points[i].x - points[j].x;
+                const dy = points[i].y - points[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if(dist < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(points[i].x, points[i].y);
+                    ctx.lineTo(points[j].x, points[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    function createParticles(el) {
+        // Hiệu ứng pháo hoa nhỏ khi trả lời đúng (tùy chọn mở rộng)
+    }
+
+</script>
+</body>
+</html>
